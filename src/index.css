@@ -4,6 +4,7 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-heading: "Jost", ui-sans-serif, system-ui, sans-serif;
     --font-brand: "Jura", ui-sans-serif, system-ui, sans-serif;
+    --font-tagline: "Edu VIC WA NT Beginner", cursive, sans-serif;
 
     /* === Màu thương hiệu và Sidebar === */
     --color-brand-primary: #087F65;
@@ -19,6 +20,8 @@
     /* Màu nền chính của Sidebar */
     --color-sidebar-active: #0D2928;
     /* Màu nền của mục điều hướng đang được chọn trên Sidebar */
+    --color-hero-base: #000000;
+    /* Lớp nền tối dưới cùng cho video màn hình Login */
 
     /* === Màu chữ === */
     --color-text-primary: #071A1A;
