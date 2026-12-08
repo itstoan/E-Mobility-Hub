@@ -8,6 +8,7 @@ import {
   StatusBadge,
   Table,
 } from '../../../components/ui';
+import { CampusMobilityMap } from '../../../components/map/CampusMobilityMap';
 import { createMockSeed } from '../../../data/mock/seed';
 import type { MonitoringHubSnapshot } from '../../../types/domain';
 
@@ -66,6 +67,14 @@ export function MonitorNetworkPage() {
   const visibleHubs = showAtRiskOnly
     ? hubRows.filter((hub) => hub.riskLabels.length > 0)
     : hubRows;
+
+  const hubRisks = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    for (const snapshot of database.monitoring.currentSnapshots) {
+      map[snapshot.hubId] = snapshot.risks;
+    }
+    return map;
+  }, [database]);
 
   const alerts = database.monitoring.currentSnapshots.flatMap((snapshot) => {
     const hub = database.hubs.find(
@@ -226,6 +235,15 @@ export function MonitorNetworkPage() {
           emptyMessage="No hubs match the selected alert filter."
         />
       </Card>
+
+      <CampusMobilityMap
+        mode="operator"
+        hubs={database.hubs}
+        vehicles={database.vehicles}
+        chargingPorts={database.chargingPorts}
+        hubRisks={hubRisks}
+        onSelectHub={(hubId) => navigate(`/operator/monitoring/${hubId}`)}
+      />
 
       <p className="text-xs text-text-muted">
         {database.hubs.length} hubs ·{' '}

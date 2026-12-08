@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router';
-import { Button, Card, StatusBadge } from '../../../components/ui';
+import { Button, Card, StatusBadge, VehicleImage } from '../../../components/ui';
 import type { StatusBadgeVariant } from '../../../components/ui';
 import { ROUTES } from '../../../routes/paths';
 import {
@@ -97,9 +97,11 @@ export function VehicleDetailsPage() {
             <Card className="rounded-xl p-6 sm:p-7">
                 <div className="grid items-center gap-8 md:grid-cols-[1.05fr_1fr]">
                     {/* Left: Vehicle Image Box */}
-                    <div className="flex h-72 items-center justify-center rounded-lg border border-border-default bg-surface-subtle font-sans text-xs font-normal text-text-muted">
-                        Vehicle Image
-                    </div>
+                    <VehicleImage
+                        vehicleId={vehicle.id}
+                        alt={vehicle.label}
+                        className="h-72"
+                    />
 
                     {/* Right: Specs */}
                     <div className="space-y-5">

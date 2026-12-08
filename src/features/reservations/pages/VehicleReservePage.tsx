@@ -6,6 +6,7 @@ import {
     Card,
     DateTimeInput,
     StatusBadge,
+    VehicleImage,
 } from '../../../components/ui';
 import { ROUTES } from '../../../routes/paths';
 import { useAuthStore } from '../../../stores/useAuthStore';
@@ -232,9 +233,11 @@ export function VehicleReservePage() {
                                 const altHub = hubs.find((h) => h.id === alt.currentHubId);
                                 return (
                                     <Card key={alt.id} className="rounded-xl p-5">
-                                        <div className="flex h-40 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-xs text-text-muted">
-                                            Vehicle Image
-                                        </div>
+                                        <VehicleImage
+                                            vehicleId={alt.id}
+                                            alt={alt.label}
+                                            className="h-40"
+                                        />
 
                                         <div className="mt-4 space-y-1">
                                             <h3 className="font-heading text-lg font-bold text-text-primary">

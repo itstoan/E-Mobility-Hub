@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Card, StatusBadge } from '../../../components/ui';
+import { Button, Card, StatusBadge, VehicleImage } from '../../../components/ui';
 import type { StatusBadgeVariant } from '../../../components/ui';
+import { CampusMobilityMap } from '../../../components/map/CampusMobilityMap';
 import { ROUTES } from '../../../routes/paths';
 import { useMobilityDataStore } from '../../../stores/useMobilityDataStore';
 import type { VehicleStatus } from '../../../types/domain';
@@ -21,6 +22,7 @@ export function ExploreHubsPage() {
     const navigate = useNavigate();
     const hubs = useMobilityDataStore((state) => state.hubs);
     const vehicles = useMobilityDataStore((state) => state.vehicles);
+    const chargingPorts = useMobilityDataStore((state) => state.chargingPorts);
 
     const [inputQuery, setInputQuery] = useState('');
     const [submittedQuery, setSubmittedQuery] = useState('');
@@ -168,9 +170,11 @@ export function ExploreHubsPage() {
                                 }}
                                 className="cursor-pointer rounded-xl border border-border-default bg-surface-page p-5 transition-colors hover:border-brand-primary"
                             >
-                                <div className="flex h-44 items-center justify-center rounded-lg border border-border-default bg-surface-subtle font-sans text-xs font-normal text-text-muted">
-                                    Vehicle Image
-                                </div>
+                                <VehicleImage
+                                    vehicleId={vehicle.id}
+                                    alt={vehicle.label}
+                                    className="h-44"
+                                />
 
                                 <h3 className="mt-4 font-heading text-xl font-bold text-text-primary">
                                     {vehicle.label}
@@ -244,9 +248,11 @@ export function ExploreHubsPage() {
 
                                     return (
                                         <Card key={vehicle.id} className="rounded-xl p-5">
-                                            <div className="flex h-44 items-center justify-center rounded-lg border border-border-default bg-surface-subtle font-sans text-xs font-normal text-text-muted">
-                                                Vehicle Image
-                                            </div>
+                                            <VehicleImage
+                                                vehicleId={vehicle.id}
+                                                alt={vehicle.label}
+                                                className="h-44"
+                                            />
 
                                             <h3 className="mt-4 font-heading text-xl font-bold text-text-primary">
                                                 {vehicle.label}
@@ -283,6 +289,19 @@ export function ExploreHubsPage() {
                     )}
                 </div>
             )}
+
+            {/* VNU-HCM Campus Mobility Map & A* Shortest Path */}
+            <section className="space-y-3.5">
+                <CampusMobilityMap
+                    mode="student"
+                    hubs={hubs}
+                    vehicles={vehicles}
+                    chargingPorts={chargingPorts}
+                    onSelectVehicle={(vehicleId) =>
+                        navigate(ROUTES.STUDENT.VEHICLE_DETAILS(vehicleId))
+                    }
+                />
+            </section>
         </div>
     );
 }
