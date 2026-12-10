@@ -5,6 +5,7 @@ import {
   Card,
   DateTimeInput,
   FormField,
+  HubImage,
   StatusBadge,
 } from '../../../components/ui';
 import { useAuthStore } from '../../../stores/useAuthStore';
@@ -294,6 +295,7 @@ export function StudentChargingRequestPage() {
 
                 return (
                   <Card key={hub.id} className="space-y-3">
+                    <HubImage hubId={hub.id} alt={hub.name} className="h-40" />
                     <div>
                       <h3 className="font-semibold text-text-primary">{hub.name}</h3>
                       <p className="mt-1 text-xs text-text-muted">Charging-port availability</p>

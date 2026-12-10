@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router';
-import { Button, Card, StatusBadge } from '../../../components/ui';
+import { Button, Card, StatusBadge, VehicleImage } from '../../../components/ui';
 import type { StatusBadgeVariant } from '../../../components/ui';
 import { ROUTES } from '../../../routes/paths';
 import {
@@ -25,6 +25,7 @@ export function VehicleDetailsPage() {
     const vehicle = useMobilityDataStore((state) =>
         state.vehicles.find((v) => v.id === vehicleId)
     );
+    const hubs = useMobilityDataStore((state) => state.hubs);
 
     if (!vehicle) {
         return (
@@ -56,10 +57,21 @@ export function VehicleDetailsPage() {
     }
 
     const badge = getDetailStatusBadge(vehicle.status);
+    const assignedHub = vehicle.currentHubId
+        ? hubs.find((h) => h.id === vehicle.currentHubId)
+        : undefined;
     const canReserve =
         vehicle.status === 'available' &&
         vehicle.batteryPercent >= MIN_SAFE_BATTERY_PERCENT &&
         Boolean(vehicle.currentHubId);
+    const unavailableReason =
+        vehicle.batteryPercent < MIN_SAFE_BATTERY_PERCENT
+            ? `Battery is below the safe operating threshold (${MIN_SAFE_BATTERY_PERCENT}%) and cannot be reserved.`
+            : vehicle.status !== 'available'
+                ? 'This vehicle is currently unavailable for reservation.'
+                : !vehicle.currentHubId
+                    ? 'This vehicle is not docked at a Mobility Hub.'
+                    : null;
 
     return (
         <div className="space-y-6 font-sans">
@@ -83,23 +95,32 @@ export function VehicleDetailsPage() {
                     Back to Search Results
                 </Button>
 
-                <Button
-                    variant="primary"
-                    disabled={!canReserve}
-                    onClick={() => navigate(ROUTES.STUDENT.VEHICLE_RESERVE(vehicle.id))}
-                    className="rounded-lg px-5 py-2 font-heading text-xs font-semibold"
-                >
-                    Reserve
-                </Button>
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                        variant="primary"
+                        disabled={!canReserve}
+                        onClick={() => navigate(ROUTES.STUDENT.VEHICLE_RESERVE(vehicle.id))}
+                        className="rounded-lg px-5 py-2 font-heading text-xs font-semibold"
+                    >
+                        Reserve
+                    </Button>
+                    {!canReserve && unavailableReason && (
+                        <p role="status" className="text-xs text-status-danger-text">
+                            {unavailableReason}
+                        </p>
+                    )}
+                </div>
             </div>
 
             {/* Vehicle Details Card */}
             <Card className="rounded-xl p-6 sm:p-7">
                 <div className="grid items-center gap-8 md:grid-cols-[1.05fr_1fr]">
                     {/* Left: Vehicle Image Box */}
-                    <div className="flex h-72 items-center justify-center rounded-lg border border-border-default bg-surface-subtle font-sans text-xs font-normal text-text-muted">
-                        Vehicle Image
-                    </div>
+                    <VehicleImage
+                        vehicleId={vehicle.id}
+                        alt={vehicle.label}
+                        className="h-72"
+                    />
 
                     {/* Right: Specs */}
                     <div className="space-y-5">
@@ -110,6 +131,12 @@ export function VehicleDetailsPage() {
                             <h2 className="font-heading text-2xl font-bold text-text-primary">
                                 {vehicle.label}
                             </h2>
+                            <p className="font-sans text-xs font-normal text-text-secondary">
+                                Pickup Hub:{' '}
+                                <span className="font-medium text-text-primary">
+                                    {assignedHub?.name ?? 'In transit / not docked'}
+                                </span>
+                            </p>
                         </div>
 
                         <div className="space-y-2">

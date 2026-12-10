@@ -550,7 +550,7 @@ export function OperationalSimulationPage() {
           title="Simulation Recommendations"
           description="Review hypothetical response options. There is no Apply, Approve or execution action in operational simulation."
         />
-        <AssumptionsCard scenario={simulation.imbalanceScenario} hubNames={hubNames} />
+        <AssumptionsCard scenario={{ ...simulation.imbalanceScenario, inputs: values }} hubNames={hubNames} />
         <Card className="overflow-hidden p-0">
           <Table
             columns={[

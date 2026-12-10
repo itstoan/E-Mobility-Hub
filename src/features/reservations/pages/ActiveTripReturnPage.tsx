@@ -39,7 +39,7 @@ export function ActiveTripReturnPage() {
       sensorConfirmed, observedBatteryPercent: battery.trim() ? Number(battery) : Number.NaN, issueDetected: issue,
     });
     setFeedback(result.message);
-    if (result.ok) setShowDialog(false);
+    setShowDialog(false);
   };
 
   return <div className="space-y-5">

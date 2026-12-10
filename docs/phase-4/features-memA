@@ -1,0 +1,90 @@
+# Phase 4 – Feature Development (Member A)
+## Triển khai UC00, UC01, UC02, UC03 và UC05
+
+## 1. Mục tiêu và Phạm vi thực hiện
+
+Thành viên A phụ trách xây dựng tầng quản lý dữ liệu nghiệp vụ và toàn bộ giao diện người dùng phía Sinh viên cho 5 Use Case của hệ thống **Smart E-Mobility Hub**, bám sát thiết kế Figma (`EmobilityHub-v1`), đồng bộ với hệ thống Semantic Color Tokens (`src/index.css`)[cite: 10] và bộ Shared UI Components (`src/components/ui/`)[cite: 16]:
+
+- **UC00 – Đăng nhập hệ thống:** Xác thực tài khoản theo `UserRole` (`student` / `system_operator`), hiển thị thông báo lỗi khi sai thông tin đăng nhập và điều hướng tự động về không gian làm việc tương ứng.
+- **UC01 – Tra cứu Mobility Hub và tài nguyên:** Tìm kiếm Mobility Hub và phương tiện điện dùng chung, xem danh sách gợi ý ban đầu, xử lý trạng thái không tìm thấy kết quả và xem chi tiết mức pin, trạng thái khả dụng của từng xe.
+- **UC02 – Đặt trước phương tiện điện dùng chung:** Thực hiện kiểm tra và giữ chỗ nguyên tử chống đặt trùng, đếm ngược thời gian giữ chỗ, gợi ý xe thay thế khi không khả dụng và tự động giải phóng xe khi hết hạn giữ chỗ.
+- **UC03 – Nhận phương tiện điện dùng chung:** Đối chiếu mã QR hoặc PIN của xe, báo cáo sự cố trước chuyến đi, xử lý sai xe, xử lý lỗi không mở được khóa vật lý sau 3 lần thử và chỉ khởi tạo chuyến đi sau khi khóa vật lý xác nhận mở.
+- **UC05 – Đặt trước vị trí đỗ:** Tìm kiếm Hub, chọn vị trí đỗ cụ thể (ví dụ `P-01`), chọn khung giờ, kiểm tra hợp lệ thời gian và xác nhận đặt chỗ nguyên tử.
+
+---
+
+## 2. Cấu trúc thư mục và Danh sách tệp đã triển khai
+
+```text
+src/
+├── index.css                                            # Chuẩn hóa Typography tokens (Jura, Jost, Inter) & Semantic Color Tokens
+├── stores/
+│   ├── useAuthStore.ts                                  # Kết nối login() với authenticateMockUser()
+│   └── useMobilityDataStore.ts                          # State nghiệp vụ & các thao tác nguyên tử cho UC01, UC02, UC03, UC05
+├── features/
+│   ├── auth/
+│   │   ├── pages/LoginPage.tsx                          # UC00: Đăng nhập & xử lý lỗi xác thực
+│   │   └── index.ts
+│   ├── mobility-hub/
+│   │   ├── pages/ExploreHubsPage.tsx                    # UC01: Initial search, Search results, No results
+│   │   ├── pages/VehicleDetailsPage.tsx                 # UC01: Chi tiết phương tiện & thanh mức pin
+│   │   └── index.ts
+│   └── reservations/
+│       ├── pages/VehicleReservePage.tsx                 # UC02: Xác nhận đặt xe, thành công & xe không khả dụng
+│       ├── pages/MyReservationsPage.tsx                 # UC02 (A2) & UC03: Đơn đặt xe, hết hạn giữ chỗ & báo hỏng trước chuyến
+│       ├── pages/VehiclePickupPage.tsx                  # UC03: Quét QR/PIN, sai xe, lỗi mở khóa 3 lần & Trip Started
+│       ├── pages/ParkingReservationPage.tsx             # UC05: Chọn Hub -> chọn ô đỗ -> chọn giờ -> xác nhận
+│       └── index.ts
+└── routes/
+    └── AppRouter.tsx                                    # Gắn toàn bộ Page của UC00, UC01, UC02, UC03, UC05 vào cây định tuyến
+```
+
+---
+
+## 3. Quy chuẩn Typography và Giao diện Figma
+
+- **Hệ thống Font chữ (`src/index.css`)[cite: 10]:**
+  - `font-brand` (**Jura**): Áp dụng cho tên thương hiệu `SMART E-MOBILITY HUB`[cite: 10, 11].
+  - `font-heading` (**Jost**): Áp dụng cho các tiêu đề trang (`<h1>`, `<h2>`, `<h3>`) và các nhãn/giá trị in đậm (`font-semibold`, `font-bold`) trong vùng nội dung chính[cite: 10].
+  - `font-sans` (**Inter**): Áp dụng cho văn bản mô tả thông thường, nhãn trường nhập liệu và toàn bộ nút bấm (`<Button>`)[cite: 10, 12].
+- **Tái sử dụng Shared UI Components (`src/components/ui/`)[cite: 16]:** Toàn bộ biểu mẫu và thẻ hiển thị sử dụng thống nhất `Button`[cite: 12], `Input`[cite: 17], `DateTimeInput`[cite: 13], `Textarea`, `FormField`[cite: 15], `Dialog`[cite: 14], `Card` và `StatusBadge`[cite: 20].
+- **Loại bỏ chú thích khung thiết kế:** Gỡ bỏ toàn bộ dòng tiêu đề phụ mô tả mã Use Case/Frame (như `UC05 — Reserve a Parking Space / Find a hub`) khỏi giao diện người dùng cuối[cite: 31].
+
+---
+
+## 4. Ràng buộc nghiệp vụ và Xử lý kỹ thuật
+
+| Use Case | Cơ chế / Ràng buộc | Chi tiết triển khai |
+|---|---|---|
+| **UC00** | Bảo toàn phiên khi đăng nhập lỗi | `useAuthStore.login()` gọi `authenticateMockUser()`, chỉ cập nhật `currentUser` khi hợp lệ và hiển thị thông báo lỗi tại chỗ nếu sai thông tin |
+| **UC02** | Đặt xe nguyên tử chống đặt trùng | `reserveVehicleAtomic()` kiểm tra đồng thời `status === 'available'`, pin `>= 20%` và xung đột khung giờ trước khi chuyển trạng thái sang `'reserved'` |
+| **UC02** | Xử lý khung giờ qua nửa đêm & đếm ngược | `combineDateTime()` tự động cộng 1 ngày cho giờ kết thúc nếu đặt qua `00:00`; đồng hồ đếm ngược đồng bộ trực tiếp theo `expiresAt` và tự giải phóng xe khi về `00:00` |
+| **UC02** | Xử lý đơn hết hạn (Alternative A2) | `MyReservationsPage` tự động chuyển đơn quá hạn sang `'expired'`, trả xe về `'available'` và cung cấp nút `Dismiss` để người dùng đóng thông báo |
+| **UC03** | Tách biệt lệnh mở khóa & xác nhận khóa vật lý | `verifyAndUnlockVehicle()` chỉ tạo `Trip` và chuyển xe sang `'in_use'` sau khi thiết bị xác nhận mở khóa; nếu thất bại sau 3 lần thử sẽ hủy đơn không phạt |
+| **UC03** | Báo hỏng trước chuyến đi (Alternative A1) | `reportPreTripIssue()` tạo bản ghi `Incident` mới, chuyển xe sang `'unavailable'`, hủy đơn hiện tại và gợi ý xe khả dụng cùng Hub |
+| **UC05** | Đặt vị trí đỗ nguyên tử | `reserveParkingSpaceAtomic()` kiểm tra lại trạng thái `'empty'` và chồng lấn khung giờ trên đúng ô đỗ đã chọn (ví dụ `P-01`) ngay tại thời điểm bấm `Confirm Reservation` |
+
+---
+
+## 5. Tài khoản mẫu và Kịch bản kiểm thử
+
+### Tài khoản đăng nhập mẫu
+
+| Vai trò | Email | Mật khẩu | Trang đích sau đăng nhập |
+|---|---|---|---|
+| Student A | `student.a@example.test` | `demo-student-a` | `/student/hubs` |
+| Student B | `student.b@example.test` | `demo-student-b` | `/student/hubs` |
+| System Operator | `operator@example.test` | `demo-operator` | `/operator/monitoring` |
+
+### Kiểm tra Build & Chạy ứng dụng
+
+```bash
+npm run build
+npm run dev
+```
+
+1. **UC00 (`/login`):** Thử nhập sai mật khẩu để kiểm tra thông báo lỗi đỏ; đăng nhập bằng `student.a@example.test` / `demo-student-a` để vào `/student/hubs`.
+2. **UC01 (`/student/hubs`):** Kiểm tra trạng thái *Recently Viewed* ban đầu[cite: 24], tìm từ khóa `"Campus"`[cite: 25], tìm từ khóa không tồn tại `"XYZ"`, và mở chi tiết `Campus EV-01`[cite: 27].
+3. **UC02 (`/student/hubs/vehicles/EV-01/reserve`):** Xác nhận đặt xe `EV-01`, nhận mã PIN và theo dõi bộ đếm ngược; thử truy cập đặt xe đã `unavailable` để kiểm tra danh sách xe gợi ý thay thế.
+4. **UC03 (`/student/reservations`):** Chọn **Pick Up** trên đơn `Reserved`; thử nhập sai PIN (*Vehicle Does Not Match*), nhập `0000` (*Unable to Unlock the Vehicle* sau 3 lần thử), thử **Report Issue Before Trip** (*Issue Reported*), và bấm vào khung quét QR hoặc nhập đúng PIN để mở khóa sang màn hình *Trip Started*.
+5. **UC05 (`/student/parking`):** Chọn `Campus Mobility Hub A` → chọn ô `P-01` → kiểm tra cảnh báo khi thiếu/sai giờ → chọn khung giờ hợp lệ `09:00–11:00` → xác nhận đặt chỗ thành công.

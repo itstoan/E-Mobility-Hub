@@ -22,3 +22,7 @@ export { Table } from './Table';
 export type { TableColumn, TableProps } from './Table';
 export { Banner } from './Banner';
 export type { BannerProps, BannerVariant } from './Banner';
+export { VehicleImage } from './VehicleImage';
+export type { VehicleImageProps } from './VehicleImage';
+export { HubImage } from './HubImage';
+export type { HubImageProps } from './HubImage';

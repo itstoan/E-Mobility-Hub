@@ -6,6 +6,7 @@ import {
     Card,
     StatusBadge,
     Textarea,
+    VehicleImage,
 } from '../../../components/ui';
 import { ROUTES } from '../../../routes/paths';
 import { useAuthStore } from '../../../stores/useAuthStore';
@@ -150,9 +151,11 @@ export function MyReservationsPage() {
                         <div className="grid gap-5 sm:grid-cols-2">
                             {reportedOutcome.alternativesSameHub.map((alt) => (
                                 <Card key={alt.id} className="rounded-xl p-5">
-                                    <div className="flex h-40 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-xs text-text-muted">
-                                        Vehicle Image
-                                    </div>
+                                    <VehicleImage
+                                        vehicleId={alt.id}
+                                        alt={alt.label}
+                                        className="h-40"
+                                    />
                                     <p className="mt-4 text-xs text-text-secondary">
                                         Shared Electric Vehicle
                                     </p>
@@ -462,9 +465,11 @@ export function MyReservationsPage() {
 
                     <Card className="rounded-xl p-6">
                         <div className="grid items-center gap-6 md:grid-cols-[1.05fr_1fr]">
-                            <div className="flex h-60 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-xs text-text-muted">
-                                Vehicle Image
-                            </div>
+                            <VehicleImage
+                                vehicleId={reservedVehicle.id}
+                                alt={reservedVehicle.label}
+                                className="h-60"
+                            />
 
                             <div className="space-y-4">
                                 <div>
