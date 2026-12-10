@@ -34,8 +34,16 @@ export function LoginPage() {
         setSubmitting(true);
         try {
             const user = await login(email, password);
-            const targetPath =
-                locationState?.from?.pathname || getDefaultHomeByRole(user.role);
+            const fromPath = locationState?.from?.pathname;
+            const rolePrefix = user.role === 'system_operator' ? '/operator/' : '/student/';
+            const isSafeDeepLink =
+                Boolean(fromPath) &&
+                fromPath!.startsWith(rolePrefix) &&
+                !fromPath!.includes('/reservations/') &&
+                !fromPath!.includes('/trips/');
+            const targetPath = isSafeDeepLink
+                ? fromPath!
+                : getDefaultHomeByRole(user.role);
             navigate(targetPath, { replace: true });
         } catch {
             setErrorMessage('Sign-in failed. Check your credentials and try again.');

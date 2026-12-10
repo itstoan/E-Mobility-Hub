@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Button, Card, Select } from '../ui';
+import { getHubImageSrc } from '../../assets/hubs';
 import {
   HUB_MAP_LOCATIONS,
   PRESET_START_LOCATIONS,
@@ -310,7 +311,13 @@ export function CampusMobilityMap({
       const popupEl = document.createElement('div');
       popupEl.style.minWidth = '210px';
       popupEl.style.fontFamily = 'Inter, system-ui, sans-serif';
+      const hubImageUrl = getHubImageSrc(hub.id);
       popupEl.innerHTML = `
+        <img
+          src="${escapeHtml(hubImageUrl)}"
+          alt="${escapeHtml(hub.name)}"
+          style="width:100%;height:96px;object-fit:cover;border-radius:8px;margin-bottom:8px;border:1px solid #D5DFDB;"
+        />
         <div style="font-weight:700;font-size:13px;color:#071A1A;margin-bottom:2px;">
           ${escapeHtml(hub.name)}
         </div>

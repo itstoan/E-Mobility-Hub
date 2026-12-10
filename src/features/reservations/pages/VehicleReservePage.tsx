@@ -386,8 +386,13 @@ export function VehicleReservePage() {
             return;
         }
 
+        if (endTime <= startTime) {
+            setTimeError('End time must be later than start time.');
+            return;
+        }
+
         const startIso = combineDateTime(startTime);
-        const endIso = combineDateTime(endTime, true, startIso);
+        const endIso = combineDateTime(endTime, false, startIso);
 
         if (!startIso || !endIso || new Date(endIso).getTime() <= new Date(startIso).getTime()) {
             setTimeError('End time must be later than start time.');

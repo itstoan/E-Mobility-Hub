@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Card, StatusBadge, VehicleImage } from '../../../components/ui';
+import { Button, Card, HubImage, StatusBadge, VehicleImage } from '../../../components/ui';
 import type { StatusBadgeVariant } from '../../../components/ui';
 import { CampusMobilityMap } from '../../../components/map/CampusMobilityMap';
 import { ROUTES } from '../../../routes/paths';
@@ -226,11 +226,26 @@ export function ExploreHubsPage() {
                                 {filteredHubs.map((hub) => (
                                     <Card
                                         key={hub.id}
-                                        className="flex min-h-[84px] items-center rounded-xl px-6 py-5"
+                                        className="rounded-xl p-5"
                                     >
-                                        <h3 className="font-heading text-xl font-bold text-text-primary">
-                                            {hub.name}
-                                        </h3>
+                                        <HubImage
+                                            hubId={hub.id}
+                                            alt={hub.name}
+                                            className="h-44"
+                                        />
+                                        <div className="mt-4 flex items-center justify-between gap-2">
+                                            <h3 className="font-heading text-xl font-bold text-text-primary">
+                                                {hub.name}
+                                            </h3>
+                                            {hub.connectionStatus !== 'online' && (
+                                                <StatusBadge variant="danger" className="font-heading text-xs font-bold">
+                                                    Offline
+                                                </StatusBadge>
+                                            )}
+                                        </div>
+                                        <p className="mt-1 font-sans text-xs font-normal text-text-secondary">
+                                            {hub.locationLabel}
+                                        </p>
                                     </Card>
                                 ))}
                             </div>

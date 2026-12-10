@@ -4,6 +4,7 @@ import {
     Button,
     Card,
     DateTimeInput,
+    HubImage,
 } from '../../../components/ui';
 import { useAuthStore } from '../../../stores/useAuthStore';
 import { useMobilityDataStore } from '../../../stores/useMobilityDataStore';
@@ -116,6 +117,12 @@ export function ParkingReservationPage() {
         if (!dateValue) {
             setTimeValidationMessage(
                 'The reservation date is missing. Complete the date and time window to continue.'
+            );
+            return;
+        }
+        if (dateValue < getTodayIsoDate()) {
+            setTimeValidationMessage(
+                'Reservation date cannot be in the past. Please select today or a future date.'
             );
             return;
         }
@@ -459,8 +466,9 @@ export function ParkingReservationPage() {
                                 <DateTimeInput
                                     id="parking-date"
                                     mode="date"
+                                    min={getTodayIsoDate()}
                                     value={dateValue}
-                                    invalid={isInvalid && !dateValue}
+                                    invalid={isInvalid && (!dateValue || dateValue < getTodayIsoDate())}
                                     onChange={(e) => {
                                         setDateValue(e.target.value);
                                         if (timeValidationMessage) setTimeValidationMessage(null);
@@ -733,6 +741,7 @@ export function ParkingReservationPage() {
 
                 <div className="grid gap-5 sm:grid-cols-2">
                     {filteredHubs.map((hub) => {
+                        const isOffline = hub.connectionStatus !== 'online';
                         const spacesAtHub = parkingSpaces.filter((s) => s.hubId === hub.id);
                         const emptyAtHub = spacesAtHub.filter(
                             (s) => s.occupancy === 'empty'
@@ -741,25 +750,36 @@ export function ParkingReservationPage() {
                         return (
                             <Card
                                 key={hub.id}
-                                className="flex flex-col justify-between space-y-6 rounded-xl p-6"
+                                className="flex flex-col justify-between space-y-4 rounded-xl p-5"
                             >
-                                <div className="space-y-1">
-                                    <h3 className="font-heading text-xl font-bold text-text-primary">
-                                        {hub.name}
-                                    </h3>
-                                    <p className="text-xs text-text-secondary">
-                                        Location: {hub.locationLabel}
-                                    </p>
+                                <div className="space-y-3">
+                                    <HubImage hubId={hub.id} alt={hub.name} className="h-40" />
+                                    <div className="space-y-1">
+                                        <h3 className="font-heading text-xl font-bold text-text-primary">
+                                            {hub.name}
+                                        </h3>
+                                        <p className="text-xs text-text-secondary">
+                                            Location: {hub.locationLabel}
+                                        </p>
+                                    </div>
                                 </div>
 
                                 <div className="flex items-center justify-between gap-3">
-                                    <p className="font-heading text-xs font-bold text-brand-primary">
-                                        {emptyAtHub} of {spacesAtHub.length} parking spaces available
+                                    <p
+                                        className={[
+                                            'font-heading text-xs font-bold',
+                                            isOffline ? 'text-status-danger-text' : 'text-brand-primary',
+                                        ].join(' ')}
+                                    >
+                                        {isOffline
+                                            ? 'Offline — last-known data'
+                                            : `${emptyAtHub} of ${spacesAtHub.length} parking spaces available`}
                                     </p>
 
                                     <Button
                                         type="button"
                                         variant="secondary"
+                                        disabled={isOffline}
                                         className="rounded-lg px-4 py-2 font-sans text-xs font-medium"
                                         onClick={() => handleSelectHub(hub.id)}
                                     >

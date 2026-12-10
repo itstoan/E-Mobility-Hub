@@ -331,6 +331,8 @@ const noImbalanceSimulationInputs: SimulationInputs = {
         proposedResolution: "Inspect CP-C01 and propose a replacement charging slot" },
       { id: "INC-03", hubId: "HUB-A", resourceType: "charging_port", resourceId: "CP-A01",
         description: "False charging-port alert (simulated)", status: "false_alarm", reportedAt: at(-35) },
+      { id: "INC-04", hubId: "HUB-A", resourceType: "charging_port", resourceId: "CP-A03",
+        description: "Charging port connector fault reported at Hub A (simulated)", status: "reported", reportedAt: at(-10) },
     ],
     incidentImpacts: [
       { id: "IMP-01", incidentId: "INC-02", affectedType: "charging_schedule",
