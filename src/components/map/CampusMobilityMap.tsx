@@ -544,12 +544,12 @@ export function CampusMobilityMap({
         <div className="space-y-1">
           <p className="font-heading text-lg font-bold text-text-primary">
             {mode === 'student'
-              ? 'VNU-HCM Campus Mobility Map & Shortest Path (A*)'
+              ? 'VNU-HCM Campus Mobility Map'
               : 'VNU-HCM Network Hub & Fleet Map'}
           </p>
           <p className="text-xs text-text-secondary">
             {mode === 'student'
-              ? 'View Mobility Hubs, charging stations, and scooters across VNU-HCM, and compute the shortest route using A*.'
+              ? 'View Mobility Hubs, charging stations, and scooters across VNU-HCM.'
               : 'Spatial overview of Mobility Hubs, charging availability, and shared vehicles across VNU-HCM (illustrative coordinates).'}
           </p>
         </div>
@@ -666,11 +666,12 @@ export function CampusMobilityMap({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-mint bg-surface-selected px-4 py-3">
               <div className="space-y-0.5">
                 <p className="font-heading text-sm font-bold text-brand-primary">
-                  A* Shortest Path to {selectedDestinationHub.name}
+                  Shortest Path to {selectedDestinationHub.name}
                 </p>
                 <p className="text-xs text-text-secondary">
                   {routeResult.nodeIds
-                    .map((id) => nodeLabelMap.get(id) ?? id)
+                    .map((id) => nodeLabelMap.get(id) ?? '')
+                    .filter((label, idx, arr) => label.length > 0 && label !== arr[idx - 1])
                     .join(' → ')}
                 </p>
               </div>
@@ -734,7 +735,7 @@ export function CampusMobilityMap({
         {mode === 'student' && (
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-1 w-5 rounded bg-[#087F65]" />
-            A* Shortest Path
+            Shortest Path
           </span>
         )}
       </div>
