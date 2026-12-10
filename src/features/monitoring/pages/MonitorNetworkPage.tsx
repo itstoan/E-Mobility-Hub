@@ -162,9 +162,6 @@ export function MonitorNetworkPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-sm font-medium text-text-muted">
-          UC07 / Monitoring / Network Overview
-        </p>
 
         <h1 className="mt-1 text-3xl font-semibold text-text-primary">
           Monitor Network

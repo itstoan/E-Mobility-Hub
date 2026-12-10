@@ -80,7 +80,6 @@ function getConditionVariant(condition: HubAvailabilityRow['condition']) {
 function PageHeading({ title, description, eyebrow = 'UC09 / Coordination overview' }: { title: string; description: string; eyebrow?: string }) {
   return (
     <div className="space-y-1">
-      <p className="text-xs text-text-muted">{eyebrow}</p>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h1 className="mt-1 text-2xl font-semibold text-text-primary">{title}</h1>
