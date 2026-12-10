@@ -227,9 +227,6 @@ export function HubResourcesDetailPage() {
     return (
       <div className="space-y-5">
         <div>
-          <p className="text-sm font-medium text-text-muted">
-            UC07 / Monitoring / Hub Disconnected
-          </p>
 
           <div className="mt-1 flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-semibold text-text-primary">
@@ -322,10 +319,6 @@ export function HubResourcesDetailPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-sm font-medium text-text-muted">
-          UC07 / Monitoring / Hub Resource Details
-        </p>
-
         <h1 className="mt-1 text-3xl font-semibold text-text-primary">
           Hub Resource Details
         </h1>

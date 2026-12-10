@@ -188,7 +188,6 @@ function PageHeading({
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="text-xs font-medium text-text-muted">{breadcrumb}</p>
         <span className="text-xs font-medium text-brand-primary">
           System Operator · Management
         </span>
